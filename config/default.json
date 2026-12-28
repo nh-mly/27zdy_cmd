@@ -1,0 +1,12 @@
+{
+  "mode": "field",
+  "mqtt_host": "192.168.12.1",
+  "mqtt_port": 3333,
+  "robot_id": 3,
+  "udp_bind": "192.168.12.2",
+  "udp_port": 3334,
+  "reconnect_ms": 2000,
+  "fragment_timeout_ms": 120,
+  "video_timeout_ms": 1500
+}
+

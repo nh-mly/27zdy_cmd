@@ -1,0 +1,10 @@
+/.deps/
+/.tools/
+/build/
+/dist/
+/logs/
+/artifacts/
+/.cache/
+*.user
+config/local.json
+

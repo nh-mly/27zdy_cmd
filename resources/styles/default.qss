@@ -1,0 +1,16 @@
+QMainWindow, QWidget { background: #101927; color: #dde7f3; font-family: "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif; font-size: 13px; }
+QLabel#title { font-size: 23px; font-weight: 600; }
+QLabel#muted { color: #8ca2bd; }
+QLabel#badge { padding: 8px 12px; background: #1b2b40; border-radius: 6px; }
+QLabel#value { font-size: 15px; font-weight: 600; padding: 7px 0; }
+QGroupBox { border: 1px solid #293c55; border-radius: 7px; margin-top: 12px; padding: 14px 12px 10px; }
+QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 5px; color: #a7bfdc; }
+QLineEdit, QSpinBox, QComboBox { background: #172539; border: 1px solid #334b69; border-radius: 4px; padding: 6px; min-height: 20px; }
+QPushButton { background: #233750; border: 1px solid #3b5678; border-radius: 4px; padding: 7px 13px; min-height: 22px; }
+QPushButton:hover { background: #304c6f; }
+QPushButton#primary { background: #2867a2; border-color: #3a85c8; }
+QPushButton:disabled, QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: #687e99; background: #142032; border-color: #24354b; }
+QPlainTextEdit { background: #0c1421; color: #90a8c4; border: 1px solid #293c55; border-radius: 5px; padding: 5px; }
+QCheckBox { spacing: 6px; }
+QMessageBox QLabel { min-width: 360px; }
+

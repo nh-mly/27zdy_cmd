@@ -1,0 +1,11 @@
+{
+  "version": 6,
+  "configurePresets": [{
+    "name": "windows-local", "displayName": "Windows MSVC / local dependencies",
+    "generator": "Visual Studio 18 2026", "architecture": "x64", "binaryDir": "${sourceDir}/build",
+    "cacheVariables": {"CMAKE_PREFIX_PATH": "${sourceDir}/.deps/Qt/6.8.3/msvc2022_64;${sourceDir}/.deps/protobuf", "BUILD_TESTING": "ON"}
+  }],
+  "buildPresets": [{"name": "release", "configurePreset": "windows-local", "configuration": "Release", "jobs": 4}],
+  "testPresets": [{"name": "release", "configurePreset": "windows-local", "configuration": "Release", "output": {"outputOnFailure": true}}]
+}
+

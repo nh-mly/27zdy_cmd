@@ -1,0 +1,11 @@
+find_path(FFmpeg_INCLUDE_DIR libavcodec/avcodec.h HINTS "${FFMPEG_ROOT}/include")
+foreach(component avcodec avutil swscale)
+  find_library(FFmpeg_${component}_LIBRARY NAMES ${component} HINTS "${FFMPEG_ROOT}/lib")
+endforeach()
+include(FindPackageHandleStandardArgs)
+find_package_handle_standard_args(FFmpeg REQUIRED_VARS FFmpeg_INCLUDE_DIR FFmpeg_avcodec_LIBRARY FFmpeg_avutil_LIBRARY FFmpeg_swscale_LIBRARY)
+if(FFmpeg_FOUND AND NOT TARGET FFmpeg::FFmpeg)
+  add_library(FFmpeg::FFmpeg INTERFACE IMPORTED)
+  set_target_properties(FFmpeg::FFmpeg PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${FFmpeg_INCLUDE_DIR}" INTERFACE_LINK_LIBRARIES "${FFmpeg_avcodec_LIBRARY};${FFmpeg_avutil_LIBRARY};${FFmpeg_swscale_LIBRARY}")
+endif()
+
