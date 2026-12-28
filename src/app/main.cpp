@@ -8,7 +8,7 @@
 #include <QDir>
 #include <QTimer>
 int main(int argc,char* argv[]) {
-    QApplication app(argc,argv); QCoreApplication::setOrganizationName("RoboMasterTeam"); QCoreApplication::setApplicationName("RMCustomTerminal"); QCoreApplication::setApplicationVersion("0.1.0");
+    QApplication app(argc,argv); QCoreApplication::setOrganizationName("RoboMasterTeam"); QCoreApplication::setApplicationName("RMCustomTerminal"); QCoreApplication::setApplicationVersion("0.2.0");
     rm::Logger::install(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)+"/logs");
     QFile style(":/default.qss"); if(style.open(QIODevice::ReadOnly)) app.setStyleSheet(QString::fromUtf8(style.readAll()));
     QCommandLineParser parser; parser.setApplicationDescription(QStringLiteral("RoboMaster 2027 基础版自定义终端")); parser.addHelpOption(); parser.addVersionOption();

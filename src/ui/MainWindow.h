@@ -4,6 +4,7 @@
 #include "core/AppConfig.h"
 #include "core/StateStore.h"
 #include "VideoWidget.h"
+#include "core/MatchPolicy.h"
 class QLineEdit; class QSpinBox; class QComboBox; class QLabel; class QPushButton; class QCheckBox; class QPlainTextEdit; class QGroupBox;
 namespace rm {
 class MainWindow : public QMainWindow {
@@ -18,6 +19,7 @@ public:
     void setVideo(const QImage& image, bool stale, const QString& text, quint64 decoded, quint64 dropped, quint64 packets);
     void appendLog(const QString& text);
     void setInputEnabled(bool enabled);
+    void setOperationAccess(const OperationAccess& access);
     VideoWidget* videoWidget() const { return video_; }
 signals:
     void connectRequested();
@@ -28,9 +30,11 @@ signals:
     void inputRequested(bool enabled);
 private:
     void applyMode();
+    void applyCompetition();
+    void resizeEvent(QResizeEvent* event) override;
     QLineEdit *host_, *bind_, *custom_;
     QSpinBox *mqttPort_, *udpPort_, *amount_;
-    QComboBox *mode_, *robot_, *command_, *shooter_, *chassis_;
+    QComboBox *mode_, *robot_, *command_, *shooter_, *chassis_, *competition_, *penaltyHandling_;
     QLabel *mqttStatus_, *videoStatus_, *feedback_, *metrics_;
     QPushButton *connect_, *disconnect_, *sendCommon_, *sendPerformance_, *sendCustom_;
     QCheckBox* input_;
@@ -40,6 +44,9 @@ private:
     QMap<QString,QLabel*> values_;
     bool running_ = false;
     AppConfig initialConfig_;
+    bool mqttReady_ = false;
+    OperationAccess access_;
+    QLabel *ruleStatus_ = nullptr, *penaltyOverlay_ = nullptr;
 };
 }
 

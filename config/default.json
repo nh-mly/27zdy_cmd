@@ -1,5 +1,7 @@
 {
   "mode": "field",
+  "competition": "rmul3v3",
+  "penalty_handling": "local",
   "mqtt_host": "192.168.12.1",
   "mqtt_port": 3333,
   "robot_id": 3,

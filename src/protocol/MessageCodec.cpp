@@ -20,6 +20,9 @@ std::unique_ptr<google::protobuf::Message> MessageCodec::decode(const QString& t
     else if (topic == topics::Performance) m = std::make_unique<rm2027::RobotPerformanceSelectionCommand>();
     else if (topic == topics::Keyboard) m = std::make_unique<rm2027::KeyboardMouseControl>();
     else if (topic == topics::CustomDown) m = std::make_unique<rm2027::CustomControl>();
+    else if (topic == topics::Modules) m = std::make_unique<rm2027::RobotModuleStatus>();
+    else if (topic == topics::Penalty) m = std::make_unique<rm2027::PenaltyInfo>();
+    else if (topic == topics::Global) m = std::make_unique<rm2027::GlobalUnitStatus>();
     if (!m) { if (error) *error = QStringLiteral("未知 Topic: %1").arg(topic); return {}; }
     if (bytes.size() > 65536 || !m->ParseFromArray(bytes.constData(), static_cast<int>(bytes.size()))) {
         if (error) *error = QStringLiteral("Protobuf 消息格式错误: %1").arg(topic);

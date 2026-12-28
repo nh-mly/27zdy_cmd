@@ -12,6 +12,9 @@ inline const QString Common = QStringLiteral("CommonCommand");
 inline const QString Performance = QStringLiteral("RobotPerformanceSelectionCommand");
 inline const QString Keyboard = QStringLiteral("KeyboardMouseControl");
 inline const QString CustomDown = QStringLiteral("CustomControl");
-inline QStringList subscriptions() { return {Game, Static, Dynamic, Logistics, Respawn, PerformanceSync, CustomUp}; }
+inline const QString Modules = QStringLiteral("RobotModuleStatus");
+inline const QString Penalty = QStringLiteral("PenaltyInfo");
+inline const QString Global = QStringLiteral("GlobalUnitStatus");
+inline QStringList subscriptions() { return {Game, Static, Dynamic, Logistics, Respawn, PerformanceSync, CustomUp, Modules, Penalty, Global}; }
 }
 

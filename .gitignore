@@ -1,10 +1,12 @@
 /.deps/
 /.tools/
 /build/
+/build-rules/
 /dist/
 /logs/
 /artifacts/
 /.cache/
 *.user
 config/local.json
+config/demo.json
 

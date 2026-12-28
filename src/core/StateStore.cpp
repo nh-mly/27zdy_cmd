@@ -8,7 +8,16 @@ bool StateStore::apply(const QString& topic, const QByteArray& bytes, qint64 now
     auto m = MessageCodec::decode(topic, bytes, error); if (!m) return false;
     const auto* d = m->GetDescriptor(); const auto* r = m->GetReflection(); QVariantMap values;
     for (int i = 0; i < d->field_count(); ++i) {
-        const auto* f = d->field(i); if (f->is_repeated() || !r->HasField(*m, f)) continue;
+        const auto* f = d->field(i);
+        if (f->is_repeated()) {
+            QVariantList array;
+            for (int j = 0; j < r->FieldSize(*m, f); ++j) {
+                if (f->cpp_type() == google::protobuf::FieldDescriptor::CPPTYPE_UINT32) array.append(r->GetRepeatedUInt32(*m, f, j));
+                else if (f->cpp_type() == google::protobuf::FieldDescriptor::CPPTYPE_INT32) array.append(r->GetRepeatedInt32(*m, f, j));
+            }
+            values.insert(QString::fromStdString(f->name()), array); continue;
+        }
+        if (!r->HasField(*m, f)) continue;
         QVariant v;
         switch (f->cpp_type()) {
         case google::protobuf::FieldDescriptor::CPPTYPE_UINT32: v = r->GetUInt32(*m, f); break;

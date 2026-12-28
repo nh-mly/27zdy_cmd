@@ -1,3 +1,4 @@
+param([string]$BuildDirectory = 'build')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $cmake = Join-Path $projectRoot '.tools\python\Scripts\cmake.exe'
@@ -5,7 +6,8 @@ if (!(Test-Path -LiteralPath $cmake)) { $cmake = (Get-Command cmake -ErrorAction
 $qtRoot = Join-Path $projectRoot '.deps\Qt\6.8.3\msvc2022_64'
 $ffmpegRoot = Get-ChildItem -LiteralPath (Join-Path $projectRoot '.deps\ffmpeg') -Directory | Select-Object -First 1 -ExpandProperty FullName
 $destination = Join-Path $projectRoot 'dist\RMCustomTerminal'
-& $cmake --install (Join-Path $projectRoot 'build') --config Release --prefix $destination
+$installRoot = if ([System.IO.Path]::IsPathRooted($BuildDirectory)) { $BuildDirectory } else { Join-Path $projectRoot $BuildDirectory }
+& $cmake --install $installRoot --config Release --prefix $destination
 if ($LASTEXITCODE) { throw 'Install failed' }
 & (Join-Path $qtRoot 'bin\windeployqt.exe') --release --no-translations --no-opengl-sw --no-system-d3d-compiler --dir $destination (Join-Path $destination 'RMCustomTerminal.exe')
 if ($LASTEXITCODE) { throw 'Qt deployment failed' }

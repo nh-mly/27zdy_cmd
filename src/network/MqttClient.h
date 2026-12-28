@@ -1,5 +1,6 @@
 #pragma once
 #include "core/AppConfig.h"
+#include "core/MatchPolicy.h"
 #include <QObject>
 #include <QTimer>
 #include <QElapsedTimer>
@@ -29,6 +30,8 @@ private:
     bool running_ = false, ready_ = false;
     quint64 generation_ = 0;
     int pendingSubscriptions_ = 0;
+    StateStore* ruleState_ = nullptr;
+    MatchPolicy policy_;
 };
 }
 Q_DECLARE_METATYPE(rm::AppConfig)

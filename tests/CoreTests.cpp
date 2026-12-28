@@ -1,5 +1,6 @@
 #include <QtTest>
 #include <QtEndian>
+#include <QDateTime>
 #include "video/FrameAssembler.h"
 #include "video/HevcDecoder.h"
 #include "core/StateStore.h"
@@ -50,6 +51,10 @@ private slots:
     }
     void commandBoundsAndRate() {
         CommandService service;QSignalSpy publish(&service,&CommandService::publishRequested);QVERIFY(!service.common(1,10));
+        StateStore state;AppConfig config;const auto now=QDateTime::currentMSecsSinceEpoch();service.configure(config,&state);
+        rm2027::GameStatus game;game.set_current_round(1);game.set_current_stage(4);game.set_is_paused(false);state.apply(topics::Game,MessageCodec::encode(game),now);service.observe(topics::Game,now);
+        rm2027::RobotStaticStatus stat;stat.set_robot_id(3);stat.set_alive_state(1);stat.set_connection_state(1);state.apply(topics::Static,MessageCodec::encode(stat),now);
+        rm2027::GlobalLogisticsStatus logistics;logistics.set_remaining_economy(200);state.apply(topics::Logistics,MessageCodec::encode(logistics),now);
         service.setConnection(true,12);QVERIFY(!service.common(1,11));QVERIFY(service.common(1,10));QVERIFY(!service.common(1,20));QCOMPARE(publish.size(),1);
         QVERIFY(service.custom(QByteArray(60,'a')));QVERIFY(!service.custom(QByteArray(61,'a')));
         rm2027::KeyboardMouseControl key;key.set_keyboard_value(65536);QVERIFY(!service.keyboard(key));key.set_keyboard_value(65535);QVERIFY(service.keyboard(key));

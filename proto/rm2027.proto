@@ -82,4 +82,40 @@ message RobotPerformanceSelectionSync {
   optional uint32 sentry_control = 3;
 }
 message CommonCommand { optional uint32 cmd_type = 1; optional uint32 param = 2; }
+message RobotModuleStatus {
+  optional uint32 power_manager = 1;
+  optional uint32 rfid = 2;
+  optional uint32 light_strip = 3;
+  optional uint32 small_shooter = 4;
+  optional uint32 big_shooter = 5;
+  optional uint32 uwb = 6;
+  optional uint32 armor = 7;
+  optional uint32 video_transmission = 8;
+  optional uint32 capacitor = 9;
+  optional uint32 main_controller = 10;
+  optional uint32 modular_42mm = 11;
+}
+message PenaltyInfo {
+  optional uint32 penalty_type = 1;
+  optional uint32 penalty_effect_sec = 2;
+  optional uint32 total_penalty_num = 3;
+}
+message GlobalUnitStatus {
+  optional uint32 base_health = 1;
+  optional uint32 base_status = 2;
+  optional uint32 base_shield = 3;
+  optional uint32 outpost_R_health = 4;
+  optional uint32 outpost_R_status = 5;
+  optional uint32 enemy_base_health = 6;
+  optional uint32 enemy_base_status = 7;
+  optional uint32 enemy_base_shield = 8;
+  optional uint32 outpost_B_health = 9;
+  optional uint32 outpost_B_status = 10;
+  repeated uint32 robot_health = 11;
+  repeated int32 robot_bullets = 12;
+  optional uint32 total_damage_ally = 13;
+  optional uint32 total_damage_enemy = 14;
+  optional uint32 total_CP_ally = 15;
+  optional uint32 total_CP_enemy = 16;
+}
 

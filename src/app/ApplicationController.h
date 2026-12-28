@@ -38,6 +38,7 @@ private:
     QString configPath_;
     AppConfig config_;
     bool running_=false, ready_=false;
+    bool shuttingDown_=false;
 };
 }
 

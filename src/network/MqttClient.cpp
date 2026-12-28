@@ -3,15 +3,20 @@
 #include "protocol/Topics.h"
 #include "protocol/ProtocolLimits.h"
 #include <QMqttSubscription>
+#include <QDateTime>
 namespace rm {
 MqttClient::MqttClient(QObject* parent) : QObject(parent) {}
 void MqttClient::initialize() {
     if (client_) return;
-    client_ = new QMqttClient(this); reconnect_ = new QTimer(this);
+    client_ = new QMqttClient(this); reconnect_ = new QTimer(this); ruleState_ = new StateStore(this);
     reconnect_->setSingleShot(true); clock_.start();
     connect(reconnect_, &QTimer::timeout, this, &MqttClient::attempt);
     connect(client_, &QMqttClient::messageReceived, this, [this](const QByteArray& data, const QMqttTopicName& topic) {
-        if (running_) emit message(topic.name(), data);
+        if (running_) {
+            QString error; const auto now = QDateTime::currentMSecsSinceEpoch();
+            if (!ruleState_->apply(topic.name(), data, now, &error)) { emit commandResult(error); return; }
+            policy_.observe(topic.name(), *ruleState_, now); emit message(topic.name(), data);
+        }
     });
     connect(client_, &QMqttClient::connected, this, [this] {
         if (!running_) { client_->disconnectFromHost(); return; }
@@ -34,7 +39,7 @@ void MqttClient::initialize() {
         }
     });
     connect(client_, &QMqttClient::disconnected, this, [this] {
-        ready_ = false; sent_.clear(); emit status(false, running_ ? QStringLiteral("MQTT 断开，等待重连") : QStringLiteral("MQTT 已停止"), generation_);
+        ready_ = false; sent_.clear(); ruleState_->clear(); emit status(false, running_ ? QStringLiteral("MQTT 断开，等待重连") : QStringLiteral("MQTT 已停止"), generation_);
         if (running_) reconnect_->start(config_.reconnectMs);
     });
     connect(client_, &QMqttClient::errorChanged, this, [this](QMqttClient::ClientError e) {
@@ -47,6 +52,7 @@ void MqttClient::initialize() {
 void MqttClient::start(AppConfig config) {
     initialize(); stop(); config_ = config;
     const auto error = config.validate(); if (!error.isEmpty()) { emit commandResult(error); return; }
+    policy_.configure(config);
     client_->setHostname(config.mqttHost); client_->setPort(static_cast<quint16>(config.mqttPort));
     client_->setClientId(QString::number(config.robotId)); client_->setCleanSession(true);
     client_->setProtocolVersion(QMqttClient::MQTT_3_1_1); client_->setKeepAlive(10);
@@ -62,6 +68,7 @@ void MqttClient::attempt() {
 void MqttClient::stop() {
     running_ = false; ready_ = false; ++generation_; sent_.clear();
     if (reconnect_) reconnect_->stop();
+    if (ruleState_) ruleState_->clear();
     if (client_ && client_->state() != QMqttClient::Disconnected) client_->disconnectFromHost();
     emit status(false, QStringLiteral("MQTT 已停止"), generation_);
 }
@@ -71,6 +78,8 @@ void MqttClient::publish(const QString& topic, const QByteArray& payload, quint6
     }
     const auto error = MessageCodec::validateCommand(topic, payload);
     if (!error.isEmpty()) { emit commandResult(error); return; }
+    const auto ruleError = policy_.validate(topic, payload, *ruleState_, QDateTime::currentMSecsSinceEpoch());
+    if (!ruleError.isEmpty()) { if (topic != topics::Keyboard) emit commandResult(QStringLiteral("未发送：%1").arg(ruleError)); return; }
     const auto now = clock_.elapsed(); const int interval = (topic == topics::Keyboard || topic == topics::CustomDown) ? limits::ControlIntervalMs : limits::EventIntervalMs;
     if (sent_.contains(topic) && now - sent_.value(topic) < interval) return;
     // QoS 0 for control: never replay old control values after reconnect; event commands use QoS 1.
